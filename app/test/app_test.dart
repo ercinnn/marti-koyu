@@ -1,12 +1,18 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:marti_koyu/app.dart';
+import 'package:marti_koyu/game/difficulty.dart';
+import 'package:marti_koyu/game/level.dart';
 import 'package:marti_koyu/game/tayfa_game.dart';
 import 'package:marti_koyu/platform/browser.dart';
 import 'package:marti_koyu/screens/touch_controls.dart';
 import 'package:marti_koyu/state/browser_provider.dart';
+import 'package:marti_koyu/state/level_provider.dart';
 
 class FakeBrowser implements Browser {
   int calls = 0;
@@ -17,6 +23,11 @@ class FakeBrowser implements Browser {
 
 void main() {
   late FakeBrowser browser;
+  final level = Level.fromJson(
+    jsonDecode(File('assets/levels/1-1.json').readAsStringSync())
+        as Map<String, dynamic>,
+    Difficulty.medium,
+  );
 
   Future<void> start(WidgetTester tester, Size size) async {
     tester.view.devicePixelRatio = 1;
@@ -25,7 +36,10 @@ void main() {
     browser = FakeBrowser();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [browserProvider.overrideWithValue(browser)],
+        overrides: [
+          browserProvider.overrideWithValue(browser),
+          levelProvider.overrideWith((ref, id) => level),
+        ],
         child: const MartiKoyuApp(),
       ),
     );
@@ -139,5 +153,34 @@ void main() {
     final left = game(tester).camera
         .localToGlobal(Vector2(game(tester).body.x, 0));
     expect(left.x, greaterThan(tester.getRect(find.byType(MovePad)).right));
+  });
+
+  testWidgets('finishing shows the result and restarts cleanly', (
+    tester,
+  ) async {
+    await start(tester, const Size(1280, 600));
+    await tapPlay(tester);
+    await settle(tester);
+    expect(find.text('0 / 3'), findsOneWidget);
+    final first = game(tester);
+    // Put the player on the last shell, just before the finish.
+    first.body
+      ..x = level.shells.last.left
+      ..y = level.shells.last.top;
+    await settle(tester);
+    expect(find.text('1 / 3'), findsOneWidget);
+    expect(find.text('Bölüm bitti!'), findsNothing);
+
+    first.body.x = level.finish.left;
+    await settle(tester);
+    expect(find.text('Bölüm bitti!'), findsOneWidget);
+    expect(find.text('İskelede Sabah'), findsOneWidget);
+
+    await tester.tap(find.text('Tekrar oyna'));
+    await settle(tester);
+    expect(find.text('Bölüm bitti!'), findsNothing);
+    expect(find.text('0 / 3'), findsOneWidget);
+    expect(game(tester), isNot(same(first)));
+    expect(game(tester).body.x, level.start.dx);
   });
 }

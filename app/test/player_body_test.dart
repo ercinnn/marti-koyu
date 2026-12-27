@@ -4,7 +4,6 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:marti_koyu/game/physics.dart';
 import 'package:marti_koyu/game/player_body.dart';
-import 'package:marti_koyu/game/test_course.dart';
 
 const floorTop = 704.0;
 const standingY = floorTop - Physics.playerHeight;
@@ -114,26 +113,5 @@ void main() {
   test('a long stall does not drop the player through the floor', () {
     final body = bodyOn([floor])..update(5, 0);
     expect(body.y, standingY);
-  });
-
-  test('the whole test course can be crossed without falling', () {
-    final body = PlayerBody(
-      solids: TestCourse.solids,
-      levelWidth: TestCourse.width,
-      spawn: TestCourse.spawn,
-    );
-    bool solidAt(double x, double y) =>
-        TestCourse.solids.any((r) => r.contains(Offset(x, y)));
-
-    for (var t = 0.0; t < 40 && body.x < 62 * Physics.tile; t += frame) {
-      final front = body.x + Physics.playerWidth + 6;
-      final feet = body.y + Physics.playerHeight;
-      final blocked = solidAt(front, feet - 2);
-      final edge = !solidAt(front, feet + 2);
-      if (body.grounded && (blocked || edge)) body.pressJump();
-      body.update(frame, 1);
-      expect(body.y, lessThan(Physics.levelHeight), reason: 'x=${body.x}');
-    }
-    expect(body.x, greaterThanOrEqualTo(62 * Physics.tile));
   });
 }

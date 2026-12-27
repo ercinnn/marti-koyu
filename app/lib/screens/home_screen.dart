@@ -43,7 +43,9 @@ class HomeScreen extends ConsumerWidget {
                 // Not awaited: the browser only accepts this during the tap.
                 unawaited(ref.read(browserProvider).enterLandscapeFullscreen());
                 Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const GameScreen()),
+                  MaterialPageRoute<void>(
+                    builder: (_) => const GameScreen(levelId: '1-1'),
+                  ),
                 );
               },
               child: const Text('Oyna'),

@@ -32,7 +32,12 @@ flutter test
 flutter build web --release --no-web-resources-cdn
 cd ..\tools
 .\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe validate_levels.py
 ```
+
+Bölümler `app/assets/levels` içindedir. Denetleyici zıplama değerlerini
+`app/lib/game/physics.dart` dosyasından okur ve her bölümün Kolay, Orta ve Zor
+seviyelerde bitirilebildiğini, bütün kabukların alınabildiğini denetler.
 
 ## GitHub Pages'te yayınlama
 
@@ -75,3 +80,9 @@ Tam ekran ve yatay kilit yalnızca HTTPS adresinde denenmelidir.
 - [ ] 1, 2 ve 3 karelik boşluklar rahat geçiliyor
 - [ ] `?fps=1` ile oyun akıcı (60'a yakın)
 - [ ] Zıplama rahat hissettiriyor
+
+## Tablette Faz 2 kontrolü
+
+- [ ] Kabuklar toplanıyor ve sağ üstteki sayaç artıyor
+- [ ] Bayrağa değdikten sonra düşünce bayraktan devam ediliyor
+- [ ] Fenere varınca "Bölüm bitti!" çıkıyor, "Tekrar oyna" bölümü baştan başlatıyor

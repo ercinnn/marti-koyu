@@ -16,8 +16,8 @@ class PlayerBody {
   final List<Rect> solids;
   final double levelWidth;
 
-  /// Top-left corner of the player at the start.
-  final Offset spawn;
+  /// Top-left corner of the player after [respawn].
+  Offset spawn;
 
   double x = 0;
   double y = 0;

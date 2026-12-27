@@ -19,6 +19,9 @@ abstract final class Physics {
   static const playerWidth = 44.0;
   static const playerHeight = 60.0;
 
+  /// Shells and hazards are this much smaller than their tile on each side.
+  static const itemInset = 12.0;
+
   static const maxStep = 1 / 120;
 
   /// A longer frame (e.g. after a stall) is cut to this.

@@ -2,25 +2,31 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
+import 'package:flutter/foundation.dart';
 
 import '../theme.dart';
 import 'components/ground_block.dart';
+import 'components/level_items.dart';
 import 'components/player.dart';
+import 'level.dart';
+import 'level_run.dart';
 import 'physics.dart';
 import 'player_body.dart';
 import 'player_input.dart';
-import 'test_course.dart';
 
 class TayfaGame extends FlameGame {
-  TayfaGame({this.showFps = false});
+  TayfaGame(Level level, {this.showFps = false}) : run = LevelRun(level);
 
+  final LevelRun run;
   final bool showFps;
   final input = PlayerInput();
-  final body = PlayerBody(
-    solids: TestCourse.solids,
-    levelWidth: TestCourse.width,
-    spawn: TestCourse.spawn,
-  );
+
+  /// For the Flutter widgets on top of the game.
+  final shellCount = ValueNotifier(0);
+  final finished = ValueNotifier(false);
+
+  PlayerBody get body => run.body;
+  Level get level => run.level;
 
   /// Extra view past both level ends, so the player is never drawn
   /// underneath the touch buttons.
@@ -35,14 +41,18 @@ class TayfaGame extends FlameGame {
     // Wide enough to fill the view beyond the level on any screen.
     const wallSize = 40 * Physics.tile;
     world.addAll([
-      for (final x in const [-wallSize, TestCourse.width])
+      for (final x in [-wallSize, level.width])
         RectangleComponent(
           position: Vector2(x, 0),
           size: Vector2(wallSize, Physics.levelHeight),
           paint: wall,
         ),
-      for (final solid in TestCourse.solids) GroundBlock(solid),
-      Player(body: body, input: input),
+      for (final solid in level.solids) GroundBlock(solid, level.solids),
+      for (var i = 0; i < level.hazards.length; i++) HazardItem(run, i),
+      for (var i = 0; i < level.checkpoints.length; i++) CheckpointItem(run, i),
+      FinishItem(run),
+      for (var i = 0; i < level.shells.length; i++) ShellItem(run, i),
+      Player(body),
     ]);
     if (showFps) {
       camera.viewport.add(FpsTextComponent(position: Vector2(120, 24)));
@@ -58,8 +68,12 @@ class TayfaGame extends FlameGame {
 
   @override
   void update(double dt) {
+    if (input.takeJump()) body.pressJump();
+    run.update(dt, input.direction);
     super.update(dt);
     _moveCamera();
+    shellCount.value = run.collected.length;
+    finished.value = run.finished;
   }
 
   @override
@@ -72,10 +86,10 @@ class TayfaGame extends FlameGame {
   void _moveCamera() {
     final half = size.x / camera.viewfinder.zoom / 2;
     final min = half - _margin;
-    final max = TestCourse.width + _margin - half;
+    final max = level.width + _margin - half;
     final target = body.x + Physics.playerWidth / 2;
     camera.viewfinder.position = Vector2(
-      max < min ? TestCourse.width / 2 : target.clamp(min, max),
+      max < min ? level.width / 2 : target.clamp(min, max),
       Physics.levelHeight / 2,
     );
   }
