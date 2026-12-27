@@ -19,6 +19,9 @@ cd C:\dev\marti-koyu\app
 flutter run -d chrome
 ```
 
+Bilgisayarda ok tuşları yürütür, boşluk zıplatır. Adresin sonuna `?fps=1`
+eklenirse saniyedeki kare sayısı görünür.
+
 ## Denetim ve derleme
 
 ```powershell
@@ -63,3 +66,12 @@ Tam ekran ve yatay kilit yalnızca HTTPS adresinde denenmelidir.
 - [ ] Ana ekranda tablet dik tutulunca "Tableti yan çevir" çıkıyor
 - [ ] Yan çevrilince oyun kaldığı yerden sürüyor
 - [ ] Chrome menüsünden "Ana ekrana ekle" ile yatay ve tam ekran açılıyor
+
+## Tablette Faz 1 kontrolü
+
+- [ ] Sağa basılı tutarken zıplanabiliyor
+- [ ] Başparmak kaldırılmadan sağdan sola kaydırılınca karakter dönüyor
+- [ ] Düğmeye uzun basınca menü çıkmıyor, sayfa kaymıyor
+- [ ] 1, 2 ve 3 karelik boşluklar rahat geçiliyor
+- [ ] `?fps=1` ile oyun akıcı (60'a yakın)
+- [ ] Zıplama rahat hissettiriyor

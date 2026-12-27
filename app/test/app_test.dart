@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:marti_koyu/app.dart';
 import 'package:marti_koyu/game/tayfa_game.dart';
 import 'package:marti_koyu/platform/browser.dart';
+import 'package:marti_koyu/screens/touch_controls.dart';
 import 'package:marti_koyu/state/browser_provider.dart';
 
 class FakeBrowser implements Browser {
@@ -79,5 +80,64 @@ void main() {
     await tester.tap(find.text('Oyna'), warnIfMissed: false);
     await tester.pump();
     expect(browser.calls, 0);
+  });
+
+  /// Flame loads over a few frames, then the player lands.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+  }
+
+  testWidgets('one thumb walks while the other jumps', (tester) async {
+    await start(tester, const Size(1280, 800));
+    await tapPlay(tester);
+    await settle(tester);
+    final body = game(tester).body;
+    final startX = body.x;
+    final startY = body.y;
+    expect(body.grounded, isTrue);
+
+    final pad = tester.getRect(find.byType(MovePad));
+    final walk = await tester.startGesture(pad.centerRight.translate(-30, 0));
+    await settle(tester);
+    final jump = await tester.startGesture(
+      tester.getCenter(find.byType(JumpButton)),
+    );
+    await settle(tester);
+    expect(body.x, greaterThan(startX + 60));
+    expect(body.y, lessThan(startY - 60));
+    await jump.up();
+
+    // Sliding to the left arrow turns around without lifting.
+    final turnX = body.x;
+    await walk.moveTo(pad.centerLeft.translate(30, 0));
+    await settle(tester);
+    expect(body.x, lessThan(turnX));
+
+    await walk.up();
+    final stopX = body.x;
+    await settle(tester);
+    expect(body.x, stopX);
+  });
+
+  testWidgets('turning the tablet releases held buttons', (tester) async {
+    await start(tester, const Size(1280, 800));
+    await tapPlay(tester);
+    final pad = tester.getRect(find.byType(MovePad));
+    await tester.startGesture(pad.centerRight.translate(-30, 0));
+    expect(game(tester).input.direction, 1);
+    tester.view.physicalSize = const Size(800, 1280);
+    await tester.pump();
+    expect(game(tester).input.direction, 0);
+  });
+
+  testWidgets('start position is not hidden by the buttons', (tester) async {
+    await start(tester, const Size(1280, 800));
+    await tapPlay(tester);
+    await settle(tester);
+    final left = game(tester).camera
+        .localToGlobal(Vector2(game(tester).body.x, 0));
+    expect(left.x, greaterThan(tester.getRect(find.byType(MovePad)).right));
   });
 }
