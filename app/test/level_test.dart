@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:marti_koyu/game/character_art.dart';
 import 'package:marti_koyu/game/difficulty.dart';
 import 'package:marti_koyu/game/level.dart';
 import 'package:marti_koyu/game/level_run.dart';
@@ -20,6 +21,7 @@ Level levelOf(
     'id': 'test',
     'name': 'Test',
     'hint': 'Test',
+    'character': 'test',
     'map': [for (var i = bottom.length; i < 12; i++) empty, ...bottom],
   }, difficulty);
 }
@@ -117,6 +119,47 @@ void main() {
         furthest = run.body.x;
       }
       expect(run.body.x, run.level.start.dx);
+    });
+
+    test('the action follows the movement', () {
+      final run = LevelRun(levelOf(['.S.oC...F', '#########']));
+      final seen = <PlayerAction>[];
+      void step(int direction) {
+        run.update(frame, direction);
+        if (seen.isEmpty || seen.last != run.action) seen.add(run.action);
+      }
+
+      step(0);
+      step(1);
+      run.body.pressJump();
+      while (!run.finished) {
+        step(1);
+      }
+      expect(seen, [
+        PlayerAction.idle,
+        PlayerAction.run,
+        PlayerAction.jump,
+        PlayerAction.fall,
+        PlayerAction.run,
+        PlayerAction.happy,
+      ]);
+    });
+
+    test('she lands after jumping over the finish', () {
+      final run = LevelRun(levelOf(['.S.oC.F...', '##########']));
+      while (run.body.x < 320) {
+        run.update(frame, 1);
+      }
+      run.body.pressJump();
+      while (!run.finished) {
+        run.update(frame, 1);
+      }
+      expect(run.body.grounded, isFalse);
+      for (var i = 0; i < 90; i++) {
+        run.update(frame, 1);
+      }
+      expect(run.body.grounded, isTrue);
+      expect(run.action, PlayerAction.happy);
     });
 
     test('nothing moves after the finish', () {

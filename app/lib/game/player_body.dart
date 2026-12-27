@@ -24,6 +24,7 @@ class PlayerBody {
   double velocityY = 0;
   bool grounded = false;
   bool facingRight = true;
+  bool walking = false;
 
   double _coyote = 0;
   double _buffer = 0;
@@ -42,6 +43,7 @@ class PlayerBody {
   /// [direction] is -1 (left), 0 or 1 (right).
   void update(double dt, int direction) {
     if (dt <= 0) return;
+    walking = direction != 0;
     final frame = min(dt, Physics.maxFrame);
     final steps = (frame / Physics.maxStep).ceil();
     for (var i = 0; i < steps; i++) {

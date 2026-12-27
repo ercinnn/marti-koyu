@@ -5,6 +5,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
 
 import '../theme.dart';
+import 'character_art.dart';
 import 'components/ground_block.dart';
 import 'components/level_items.dart';
 import 'components/player.dart';
@@ -15,9 +16,11 @@ import 'player_body.dart';
 import 'player_input.dart';
 
 class TayfaGame extends FlameGame {
-  TayfaGame(Level level, {this.showFps = false}) : run = LevelRun(level);
+  TayfaGame(Level level, this.art, {this.showFps = false})
+    : run = LevelRun(level);
 
   final LevelRun run;
+  final CharacterArt art;
   final bool showFps;
   final input = PlayerInput();
 
@@ -53,7 +56,7 @@ class TayfaGame extends FlameGame {
       for (var i = 0; i < level.checkpoints.length; i++) CheckpointItem(run, i),
       FinishItem(run),
       for (var i = 0; i < level.shells.length; i++) ShellItem(run, i),
-      Player(body),
+      Player(run, art),
     ]);
     if (showFps) {
       camera.viewport.add(FpsTextComponent(position: Vector2(240, 24)));

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:marti_koyu/app.dart';
 import 'package:marti_koyu/data/progress.dart';
+import 'package:marti_koyu/game/character_art.dart';
 import 'package:marti_koyu/game/difficulty.dart';
 import 'package:marti_koyu/game/level.dart';
 import 'package:marti_koyu/game/physics.dart';
@@ -42,10 +43,19 @@ const sizes = [tablet, Size(1340, 800), Size(1920, 1200), Size(1280, 600)];
 void main() {
   late FakeBrowser browser;
   late MemoryStore store;
+  late CharacterArt art;
   final json = jsonDecode(
     File('assets/levels/1-1.json').readAsStringSync(),
   ) as Map<String, dynamic>;
   final level = Level.fromJson(json, Difficulty.medium);
+
+  setUpAll(() async {
+    final info = File('assets/images/gulce.json').readAsStringSync();
+    art = CharacterArt.fromJson(
+      await createTestImage(width: 2048, height: 1280),
+      jsonDecode(info) as Map<String, dynamic>,
+    );
+  });
 
   Future<void> start(
     WidgetTester tester, {
@@ -66,6 +76,7 @@ void main() {
           levelProvider.overrideWith(
             (ref, choice) => Level.fromJson(json, choice.difficulty),
           ),
+          characterArtProvider.overrideWith((ref, name) => art),
         ],
         child: const MartiKoyuApp(),
       ),

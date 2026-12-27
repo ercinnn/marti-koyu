@@ -25,15 +25,16 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   Widget build(BuildContext context) {
     final id = widget.levelId;
     final difficulty = ref.watch(progressProvider.select((p) => p.difficulty));
-    final level = ref.watch(levelProvider((id: id, difficulty: difficulty)));
+    final stage = ref.watch(stageProvider((id: id, difficulty: difficulty)));
     final progress = ref.read(progressProvider.notifier);
     return Scaffold(
       backgroundColor: babyBlue,
-      body: switch (level) {
+      body: switch (stage) {
         AsyncData(:final value) => PlayView(
           // A new key starts the level from the beginning.
           key: ValueKey((difficulty, _attempt)),
-          level: value,
+          level: value.level,
+          art: value.art,
           difficulty: difficulty,
           playerName: ref.read(progressProvider).playerName,
           onFinished: (result) =>

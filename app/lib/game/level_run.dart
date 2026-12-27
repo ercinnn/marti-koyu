@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui';
 
+import 'character_art.dart';
 import 'level.dart';
 import 'physics.dart';
 import 'player_body.dart';
@@ -52,8 +53,20 @@ class LevelRun {
     timeMs: max(1, (_seconds * 1000).round()),
   );
 
+  PlayerAction get action {
+    if (finished) return PlayerAction.happy;
+    if (!body.grounded) {
+      return body.velocityY < 0 ? PlayerAction.jump : PlayerAction.fall;
+    }
+    return body.walking ? PlayerAction.run : PlayerAction.idle;
+  }
+
   void update(double dt, int direction) {
-    if (finished) return;
+    if (finished) {
+      // She may have jumped over the finish and still has to land.
+      if (!body.grounded) body.update(dt, 0);
+      return;
+    }
     _seconds += min(dt, Physics.maxFrame);
     body.update(dt, direction);
     final player = Rect.fromLTWH(

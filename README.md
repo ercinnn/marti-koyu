@@ -39,6 +39,20 @@ Bölümler `app/assets/levels` içindedir. Denetleyici zıplama değerlerini
 `app/lib/game/physics.dart` dosyasından okur ve her bölümün Kolay, Orta ve Zor
 seviyelerde bitirilebildiğini, bütün kabukların alınabildiğini denetler.
 
+## Karakter çizimleri
+
+Karakterler `tools/characters` içinde kodla modellenir. Görünümü veya hareketi
+değiştirdikten sonra kareleri yeniden al ve oyunun kullandığı sayfaya diz:
+
+```powershell
+cd C:\dev\marti-koyu
+& "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" --background --factory-startup --python-exit-code 1 --python tools/render_sprites.py -- gulce
+.\tools\.venv\Scripts\python.exe tools\build_sprites.py
+```
+
+`gulce` sözcüğünden sonra `run` gibi bir hareket adı yazılırsa yalnızca o çizilir.
+`blender/gulce.blend` bakmak içindir; oradaki değişiklikler oyuna geçmez.
+
 ## GitHub Pages'te yayınlama
 
 `main` dalına her gönderimde `.github/workflows/pages.yml` çalışır: testleri yapar,
@@ -94,3 +108,8 @@ Tam ekran ve yatay kilit yalnızca HTTPS adresinde denenmelidir.
 - [ ] Chrome tamamen kapatılıp açılınca ad ve yıldızlar duruyor
 - [ ] 1-1 Kolay, Orta ve Zor'da bitiyor; Zor'dan sonra bölüm altın çerçeveli
 - [ ] Ayarlardan yedek iniyor ve geri yüklenebiliyor
+
+## Tablette Faz 4 kontrolü
+
+- [ ] Gülce net görünüyor; koşma, zıplama ve sevinme akıcı
+- [ ] `?fps=1` ile sayı hâlâ 60'a yakın

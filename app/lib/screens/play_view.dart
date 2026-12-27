@@ -4,6 +4,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../game/character_art.dart';
 import '../game/difficulty.dart';
 import '../game/level.dart';
 import '../game/level_run.dart';
@@ -18,6 +19,7 @@ import 'ui.dart';
 class PlayView extends StatefulWidget {
   const PlayView({
     required this.level,
+    required this.art,
     required this.difficulty,
     required this.playerName,
     required this.onFinished,
@@ -27,6 +29,7 @@ class PlayView extends StatefulWidget {
   });
 
   final Level level;
+  final CharacterArt art;
   final Difficulty difficulty;
   final String playerName;
   final ValueChanged<LevelResult> onFinished;
@@ -41,6 +44,7 @@ class _PlayViewState extends State<PlayView> {
   // Add ?fps=1 to the address to measure speed on the tablet.
   late final _game = TayfaGame(
     widget.level,
+    widget.art,
     showFps: Uri.base.queryParameters.containsKey('fps'),
   );
 

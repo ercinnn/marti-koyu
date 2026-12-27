@@ -10,6 +10,7 @@ class Level {
     required this.id,
     required this.name,
     required this.hint,
+    required this.character,
     required this.columns,
   });
 
@@ -23,6 +24,7 @@ class Level {
       id: json['id'] as String,
       name: json['name'] as String,
       hint: json['hint'] as String,
+      character: json['character'] as String,
       columns: rows.first.length,
     );
     Offset? start;
@@ -68,6 +70,9 @@ class Level {
 
   /// One short sentence that Yumak says.
   final String hint;
+
+  /// Name of the sprite sheet in assets/images.
+  final String character;
   final int columns;
   final solids = <Rect>[];
   final hazards = <Rect>[];
