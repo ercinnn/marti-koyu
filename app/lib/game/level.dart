@@ -6,7 +6,12 @@ import 'physics.dart';
 /// A level map turned into positions. tools/validate_levels.py checks that
 /// levels are playable; this only rejects maps the game cannot build.
 class Level {
-  Level._({required this.id, required this.name, required this.columns});
+  Level._({
+    required this.id,
+    required this.name,
+    required this.hint,
+    required this.columns,
+  });
 
   factory Level.fromJson(Map<String, dynamic> json, Difficulty difficulty) {
     final rows = (json['map'] as List<dynamic>).cast<String>();
@@ -17,6 +22,7 @@ class Level {
     final level = Level._(
       id: json['id'] as String,
       name: json['name'] as String,
+      hint: json['hint'] as String,
       columns: rows.first.length,
     );
     Offset? start;
@@ -59,6 +65,9 @@ class Level {
 
   final String id;
   final String name;
+
+  /// One short sentence that Yumak says.
+  final String hint;
   final int columns;
   final solids = <Rect>[];
   final hazards = <Rect>[];

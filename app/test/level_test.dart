@@ -19,6 +19,7 @@ Level levelOf(
   return Level.fromJson({
     'id': 'test',
     'name': 'Test',
+    'hint': 'Test',
     'map': [for (var i = bottom.length; i < 12; i++) empty, ...bottom],
   }, difficulty);
 }
@@ -32,11 +33,15 @@ void crossLevel(LevelRun run) {
     final front = body.x + Physics.playerWidth + 6;
     final feet = body.y + Physics.playerHeight;
     if (body.grounded &&
-        (solidAt(front, feet - 2) || !solidAt(front, feet + 2))) {
+        (solidAt(front, feet - 2) ||
+            !solidAt(front, feet + 2) ||
+            run.level.hazards.any(
+              (r) => r.contains(Offset(front + 30, feet - 20)),
+            ))) {
       body.pressJump();
     }
     run.update(frame, 1);
-    expect(body.y, lessThan(Physics.levelHeight), reason: 'x=${body.x}');
+    expect(run.falls, 0, reason: 'x=${body.x}');
   }
   expect(run.finished, isTrue);
 }
@@ -145,11 +150,15 @@ void main() {
     });
   }
 
-  test('1-1 can be played from start to finish', () {
-    final file = File('assets/levels/1-1.json');
-    final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
-    final run = LevelRun(Level.fromJson(json, Difficulty.medium));
-    crossLevel(run);
-    expect(run.checkpoint, 0);
-  });
+  for (final difficulty in Difficulty.values) {
+    test('1-1 can be finished on ${difficulty.name}', () {
+      final file = File('assets/levels/1-1.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      final run = LevelRun(Level.fromJson(json, difficulty));
+      crossLevel(run);
+      expect(run.checkpoint, 0);
+      expect(run.result.stars, [true, false, true]);
+      expect(run.result.timeMs, inInclusiveRange(4000, 9000));
+    });
+  }
 }

@@ -1,8 +1,25 @@
+import 'dart:math';
 import 'dart:ui';
 
 import 'level.dart';
 import 'physics.dart';
 import 'player_body.dart';
+
+/// What a finished attempt earned.
+class LevelResult {
+  const LevelResult({
+    required this.allShells,
+    required this.noFalls,
+    required this.timeMs,
+  });
+
+  final bool allShells;
+  final bool noFalls;
+  final int timeMs;
+
+  /// Finished, all shells, no falls.
+  List<bool> get stars => [true, allShells, noFalls];
+}
 
 /// One attempt at a level: movement plus shells, checkpoints and finish.
 class LevelRun {
@@ -23,8 +40,21 @@ class LevelRun {
   int? checkpoint;
   bool finished = false;
 
+  int falls = 0;
+
+  /// Falls since the last new checkpoint.
+  int fallsHere = 0;
+  double _seconds = 0;
+
+  LevelResult get result => LevelResult(
+    allShells: collected.length == level.shells.length,
+    noFalls: falls == 0,
+    timeMs: max(1, (_seconds * 1000).round()),
+  );
+
   void update(double dt, int direction) {
     if (finished) return;
+    _seconds += min(dt, Physics.maxFrame);
     body.update(dt, direction);
     final player = Rect.fromLTWH(
       body.x,
@@ -34,6 +64,8 @@ class LevelRun {
     );
     if (player.top > Physics.levelHeight + 2 * Physics.tile ||
         level.hazards.any(player.overlaps)) {
+      falls++;
+      fallsHere++;
       body.respawn();
       return;
     }
@@ -43,6 +75,7 @@ class LevelRun {
     for (final (i, flag) in level.checkpoints.indexed) {
       if ((checkpoint == null || i > checkpoint!) && _passes(player, flag)) {
         checkpoint = i;
+        fallsHere = 0;
         body.spawn = Level.standingIn(flag);
       }
     }

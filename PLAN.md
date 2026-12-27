@@ -148,6 +148,7 @@ Her bölüm 12 satırlık bir JSON haritasıdır. Bir kare 64 oyun birimidir.
   "name": "İskelede Sabah",
   "world": "iskele",
   "character": "gulce",
+  "hint": "Kenara gelince zıpla!",
   "map": [
     "........................",
     "........................",
@@ -159,13 +160,15 @@ Her bölüm 12 satırlık bir JSON haritasıdır. Bir kare 64 oyun birimidir.
     "........................",
     "............o...........",
     "......o....###......o...",
-    ".S........C...........F.",
-    "########..##############"
+    ".S........C.....z.....F.",
+    "########k.##############"
   ]
 }
 ```
 
 `.` boş, `#` zemin, `o` kabuk, `C` kontrol noktası, `S` başlangıç, `F` bitiş, `x` engel, `k` yalnızca Kolay'da platform, `z` yalnızca Zor'da engel
+
+`hint` Yumak'ın ipucudur: tek kısa cümle, en fazla 60 harf.
 
 Üç zorluk aynı haritayı kullanır; ayrı ayrı 60 bölüm çizmek gerekmez.
 

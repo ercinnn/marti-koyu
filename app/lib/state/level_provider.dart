@@ -4,6 +4,8 @@ import '../game/difficulty.dart';
 import '../game/level.dart';
 import '../game/level_loader.dart';
 
-final levelProvider = FutureProvider.family<Level, String>(
-  (ref, id) => loadLevel(id, Difficulty.medium),
+typedef LevelChoice = ({String id, Difficulty difficulty});
+
+final levelProvider = FutureProvider.family<Level, LevelChoice>(
+  (ref, choice) => loadLevel(choice.id, choice.difficulty),
 );

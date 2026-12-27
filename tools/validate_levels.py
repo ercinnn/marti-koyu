@@ -211,9 +211,11 @@ def check_file(path):
         return ["dosya bir JSON nesnesi olmalı"]
     errors = [
         f"{key} eksik veya boş"
-        for key in ("id", "name", "world", "character")
+        for key in ("id", "name", "world", "character", "hint")
         if not isinstance(level.get(key), str) or not level[key]
     ]
+    if len(str(level.get("hint", ""))) > 60:
+        errors.append("hint en fazla 60 harf olmalı")
     if level.get("id") != path.stem:
         errors.append(f"id dosya adıyla aynı olmalı: {path.stem}")
     return errors + check_map(level.get("map"))

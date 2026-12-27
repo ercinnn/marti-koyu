@@ -99,7 +99,7 @@ def test_pit_without_exit():
 
 
 def test_id_must_match_file_name(tmp_path):
-    data = {"id": "1-2", "name": "a", "world": "b", "character": "c", "map": GOOD}
+    data = {"id": "1-2", "name": "a", "world": "b", "character": "c", "hint": "d", "map": GOOD}
     path = tmp_path / "1-1.json"
     path.write_text(json.dumps(data), encoding="utf-8")
     assert check_file(path) == ["id dosya adıyla aynı olmalı: 1-1"]

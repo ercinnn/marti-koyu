@@ -24,6 +24,7 @@ class TayfaGame extends FlameGame {
   /// For the Flutter widgets on top of the game.
   final shellCount = ValueNotifier(0);
   final finished = ValueNotifier(false);
+  final fallsHere = ValueNotifier(0);
 
   PlayerBody get body => run.body;
   Level get level => run.level;
@@ -55,7 +56,7 @@ class TayfaGame extends FlameGame {
       Player(body),
     ]);
     if (showFps) {
-      camera.viewport.add(FpsTextComponent(position: Vector2(120, 24)));
+      camera.viewport.add(FpsTextComponent(position: Vector2(240, 24)));
     }
   }
 
@@ -73,6 +74,7 @@ class TayfaGame extends FlameGame {
     super.update(dt);
     _moveCamera();
     shellCount.value = run.collected.length;
+    fallsHere.value = run.fallsHere;
     finished.value = run.finished;
   }
 

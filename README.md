@@ -86,3 +86,11 @@ Tam ekran ve yatay kilit yalnızca HTTPS adresinde denenmelidir.
 - [ ] Kabuklar toplanıyor ve sağ üstteki sayaç artıyor
 - [ ] Bayrağa değdikten sonra düşünce bayraktan devam ediliyor
 - [ ] Fenere varınca "Bölüm bitti!" çıkıyor, "Tekrar oyna" bölümü baştan başlatıyor
+
+## Tablette Faz 3 kontrolü
+
+- [ ] İlk açılışta ad ve zorluk soruluyor, klavye açılınca kutu görünür kalıyor
+- [ ] Bölüm bitince yıldızlar haritada görünüyor
+- [ ] Chrome tamamen kapatılıp açılınca ad ve yıldızlar duruyor
+- [ ] 1-1 Kolay, Orta ve Zor'da bitiyor; Zor'dan sonra bölüm altın çerçeveli
+- [ ] Ayarlardan yedek iniyor ve geri yüklenebiliyor
